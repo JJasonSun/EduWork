@@ -4427,9 +4427,25 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		//#endregion
 		//#region src/portable-migration-upgrade.ts
 		const h$6 = react.default.createElement;
-		const danger$2 = "var(--dsw-alias-state-error-primary, #a82332)";
+		const defaultSuccess = "var(--dsw-alias-state-success-primary, #3f9b62)";
+		const defaultDanger = "var(--dsw-alias-state-error-primary, #a82332)";
+		const defaultDisabled = {
+			opacity: .5,
+			cursor: "default"
+		};
+		const defaultDot = (color) => h$6("span", {
+			"aria-hidden": true,
+			style: {
+				width: 6,
+				height: 6,
+				borderRadius: "50%",
+				background: color,
+				flexShrink: 0,
+				display: "inline-block"
+			}
+		});
 		const defaultSize = (n) => n < 1048576 ? Math.ceil(Math.max(0, n || 0) / 1024) + " KB" : (Math.max(0, n || 0) / 1048576).toFixed(1) + " MB";
-		function SameVersionMigration({ migration, run, locked, button, primary = button, note, row, border = "var(--dsw-alias-border-l2, #ddd)", secondary = "var(--dsw-alias-label-secondary, #777)", size = defaultSize, progressBar }) {
+		function SameVersionMigration({ migration, run, locked, button, primary = button, disabledStyle = defaultDisabled, note, row, border = "var(--dsw-alias-border-l2, #ddd)", secondary = "var(--dsw-alias-label-secondary, #777)", success = defaultSuccess, danger = defaultDanger, statusDot = defaultDot, size = defaultSize, progressBar }) {
 			const { state, error, failedOperation, retryDownload, downloadedBytes, totalBytes, cancellable, version } = migration;
 			const canInstall = state === "ready" || state === "error" && failedOperation === "install" && !retryDownload;
 			const downloading = state === "downloading";
@@ -4446,8 +4462,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				justifyContent: "flex-end",
 				flexWrap: "wrap",
 				gap: 8,
-				marginTop: 10
+				marginTop: 12
 			};
+			const btnStyle = (style) => locked ? {
+				...style,
+				...disabledStyle
+			} : style;
 			return h$6("div", {
 				"data-portable-migration": true,
 				style: expanded ? {
@@ -4457,15 +4477,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			}, h$6("div", {
 				"data-update-row": true,
 				style: expanded ? { borderBottom: "none" } : void 0
-			}, h$6("span", { style: { minWidth: 0 } }, "标准安装版", h$6("p", { style: note }, "自动保留当前数据与设置，后续支持增量更新。")), state === "available" && h$6("button", {
+			}, h$6("div", { style: { minWidth: 0 } }, "切换到标准安装版", h$6("p", { style: note }, "切换后保留现有数据与设置，之后可增量更新，完成后需重启一次。")), state === "available" && h$6("button", {
 				type: "button",
-				style: button,
+				style: btnStyle(button),
 				disabled: locked,
 				onClick: () => run("download-portable-migration")
-			}, "切换到标准安装（需重启一次）")), downloading && h$6("div", null, progressBar("安装包下载进度", progress), h$6("div", { style: {
+			}, "切换到标准安装")), downloading && h$6("div", null, progressBar("安装包下载进度", progress), h$6("div", { style: {
 				...progressRow,
+				flexWrap: "wrap",
+				gap: "4px 12px",
 				marginTop: 6,
-				fontSize: 11,
+				fontSize: 12,
 				color: secondary,
 				fontVariantNumeric: "tabular-nums"
 			} }, h$6("span", { style: {
@@ -4477,7 +4499,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					...note,
 					marginTop: 8
 				}
-			}, state === "verifying" ? "正在校验安装包…" : "正在退出并安装…")), cancellable && h$6("div", { style: actionRow }, h$6("button", {
+			}, state === "verifying" ? "正在校验安装包…" : "正在退出并安装…")), cancellable && h$6("div", { style: {
+				...actionRow,
+				marginTop: 10
+			} }, h$6("button", {
 				type: "button",
 				style: button,
 				onClick: () => run("cancel-portable-migration")
@@ -4490,29 +4515,54 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				role: "status",
 				style: {
 					margin: 0,
-					fontSize: 12
+					fontSize: 12,
+					display: "flex",
+					alignItems: "center",
+					gap: 6
 				}
-			}, "已下载并校验，可以继续使用。"), h$6("p", { style: note }, "重启安装前，请先完成正在运行的任务。"), h$6("div", { style: actionRow }, h$6("button", {
+			}, statusDot(success), version ? `版本 ${version} 标准安装版已下载并校验，可以继续使用。` : "标准安装版已下载并校验，可以继续使用。"), h$6("p", { style: {
+				...note,
+				marginTop: 2
+			} }, "重启安装前，请先完成正在运行的任务。"), h$6("div", { style: actionRow }, h$6("button", {
 				type: "button",
-				style: primary,
+				style: btnStyle(primary),
 				disabled: locked,
 				onClick: () => run("install-portable-migration")
-			}, "立即重启更新"))), error && h$6("p", {
+			}, "立即重启更新"))), state === "error" && h$6("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				justifyContent: "space-between",
+				flexWrap: "wrap",
+				gap: "8px 12px",
+				marginTop: 10
+			} }, error ? h$6("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				gap: 6,
+				minWidth: 0,
+				flex: "1 1 200px"
+			} }, statusDot(danger), h$6("p", {
 				role: "alert",
 				style: {
 					...note,
-					marginTop: 10,
-					color: danger$2,
+					margin: 0,
+					color: danger,
 					overflowWrap: "anywhere"
 				}
-			}, error), state === "error" && h$6("div", { style: actionRow }, canInstall ? h$6("button", {
+			}, error)) : h$6("span", null), canInstall ? h$6("button", {
 				type: "button",
-				style: primary,
+				style: {
+					...btnStyle(primary),
+					flexShrink: 0
+				},
 				disabled: locked,
 				onClick: () => run("install-portable-migration")
 			}, "立即重启更新") : h$6("button", {
 				type: "button",
-				style: button,
+				style: {
+					...btnStyle(button),
+					flexShrink: 0
+				},
 				disabled: locked,
 				onClick: () => run("download-portable-migration")
 			}, "重新下载")));
@@ -4521,6 +4571,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		//#region src/updates.ts
 		const h$5 = react.default.createElement;
 		const accent$1 = "var(--dsw-alias-state-business-primary, #3575ef)";
+		const primaryFg$1 = "var(--dsw-alias-label-primary-foreground, #fff)";
+		const success = "var(--dsw-alias-state-success-primary, #3f9b62)";
+		const danger$3 = "var(--dsw-alias-state-error-primary, #a82332)";
 		const border$3 = "var(--dsw-alias-border-l2, #ddd)";
 		const button$2 = {
 			padding: "8px 12px",
@@ -4536,7 +4589,11 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			...button$2,
 			background: accent$1,
 			borderColor: accent$1,
-			color: "#fff"
+			color: primaryFg$1
+		};
+		const disabledStyle$1 = {
+			opacity: .5,
+			cursor: "default"
 		};
 		const secondary$3 = "var(--dsw-alias-label-secondary, #777)";
 		const note$1 = {
@@ -4551,6 +4608,17 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			justifyContent: "space-between",
 			gap: 16
 		};
+		const statusDot$2 = (color) => h$5("span", {
+			"aria-hidden": true,
+			style: {
+				width: 6,
+				height: 6,
+				borderRadius: "50%",
+				background: color,
+				flexShrink: 0,
+				display: "inline-block"
+			}
+		});
 		const progressAnimation = "@keyframes eduwork-update-progress{from{transform:translateX(-100%)}to{transform:translateX(334%)}}[data-eduwork-update-indeterminate]{animation:eduwork-update-progress 1.4s linear infinite}@media(prefers-reduced-motion:reduce){[data-eduwork-update-indeterminate]{animation:none}}";
 		function createUpdateController(service) {
 			let view = {
@@ -4772,7 +4840,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			} }, h$5("button", {
 				type: "button",
 				disabled: Boolean(working),
-				style: primary$2,
+				style: {
+					...primary$2,
+					...working ? disabledStyle$1 : {}
+				},
 				onClick: () => controller.run(c.state === "available" ? "download-content-update" : "restart-content-update")
 			}, c.state === "available" ? "下载内容更新" : "重启使内容生效")), c.state === "ready" && h$5("p", { style: note$1 }, "可以继续使用；重启前请先完成正在运行的任务。"));
 		}
@@ -4817,18 +4888,22 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				"verifying",
 				"applying"
 			].includes(state);
+			const checkDisabled = !statusError && (locked || !enabled);
 			const check = h$5("button", {
 				type: "button",
-				style: header ? {
-					...primary$2,
-					minWidth: 112,
-					fontSize: 14,
-					fontWeight: 600
-				} : {
-					...button$2,
-					flexShrink: 0
+				style: {
+					...header ? {
+						...primary$2,
+						minWidth: 112,
+						fontSize: 14,
+						fontWeight: 600
+					} : {
+						...button$2,
+						flexShrink: 0
+					},
+					...checkDisabled ? disabledStyle$1 : {}
 				},
-				disabled: !statusError && (locked || !enabled),
+				disabled: checkDisabled,
 				onClick: statusError ? controller.retry : () => controller.run("check-updates")
 			}, statusError ? "重试读取状态" : state === "checking" ? "检查中…" : !softwareEnabled && c?.enabled ? "检查内容更新" : "检查更新");
 			if (settings && status?.shell === "web") return null;
@@ -4933,13 +5008,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				}
 			}, message), state === "available" && s && h$5("button", {
 				type: "button",
-				style: primary$2,
+				style: {
+					...primary$2,
+					...s.busy || migration?.busy ? disabledStyle$1 : {}
+				},
 				disabled: s.busy || migration?.busy,
 				onClick: () => controller.run("download-update")
 			}, "下载更新")), !statusError && s?.migrationMode === "upgrade" && h$5("p", { style: note$1 }, "本次更新将自动完成安装并保留原有数据与设置。"), showProgress && h$5("div", null, h$5("style", null, progressAnimation), progressBar(verifyingPackage ? "安装包校验进度" : verifying ? "本机文件校验进度" : state === "downloading" ? "更新下载进度" : "更新处理进度", determinate ? progress : void 0), state === "downloading" && h$5("div", { style: {
 				...row,
+				flexWrap: "wrap",
+				gap: "4px 12px",
 				marginTop: 6,
-				fontSize: 11,
+				fontSize: 12,
 				color: secondary$3,
 				fontVariantNumeric: "tabular-nums"
 			} }, h$5("span", { style: {
@@ -4962,14 +5042,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				role: "status",
 				style: {
 					margin: 0,
-					fontSize: 12
+					fontSize: 12,
+					display: "flex",
+					alignItems: "center",
+					gap: 6
 				}
-			}, s.installOnQuit ? `版本 ${s.latestVersion} 已下载并校验，将在退出应用时安装。` : s.installOnNextStart ? `版本 ${s.latestVersion} 已校验，将在下次启动时安装。` : `版本 ${s.latestVersion} 已下载并校验。`), h$5("p", { style: note$1 }, "可继续使用当前版本。重启安装前，请先完成正在运行的任务。"), h$5("div", { style: {
+			}, statusDot$2(success), s.installOnQuit ? `版本 ${s.latestVersion} 已下载并校验，将在退出应用时安装。` : s.installOnNextStart ? `版本 ${s.latestVersion} 已校验，将在下次启动时安装。` : `版本 ${s.latestVersion} 已下载并校验。`), h$5("p", { style: {
+				...note$1,
+				marginTop: 2
+			} }, "可继续使用当前版本。重启安装前，请先完成正在运行的任务。"), h$5("div", { style: {
 				display: "flex",
 				justifyContent: "flex-end",
 				flexWrap: "wrap",
 				gap: 8,
-				marginTop: 10
+				marginTop: 12
 			} }, s.canSchedule !== false && !s.installOnQuit && !s.installOnNextStart && h$5("button", {
 				type: "button",
 				style: button$2,
@@ -4978,21 +5064,46 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				type: "button",
 				style: primary$2,
 				onClick: () => controller.run("install-update")
-			}, "立即重启更新"))), alert && h$5("p", {
+			}, "立即重启更新"))), alert && !(!statusError && s?.migrationMode === "upgrade" && state === "error") && h$5("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				gap: 6,
+				marginTop: 12
+			} }, statusDot$2(danger$3), h$5("p", {
 				role: "alert",
 				style: {
 					...note$1,
-					marginTop: 12,
-					color: "var(--dsw-alias-state-error-primary, #a82332)",
+					margin: 0,
+					color: danger$3,
 					overflowWrap: "anywhere"
 				}
-			}, alert), !statusError && s?.migrationMode === "upgrade" && state === "error" && h$5("div", { style: {
+			}, alert)), !statusError && s?.migrationMode === "upgrade" && state === "error" && h$5("div", { style: {
 				display: "flex",
-				justifyContent: "flex-end",
-				marginTop: 10
-			} }, h$5("button", {
+				alignItems: "center",
+				justifyContent: "space-between",
+				flexWrap: "wrap",
+				gap: "8px 12px",
+				marginTop: 12
+			} }, alert ? h$5("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				gap: 6,
+				minWidth: 0,
+				flex: "1 1 200px"
+			} }, statusDot$2(danger$3), h$5("p", {
+				role: "alert",
+				style: {
+					...note$1,
+					margin: 0,
+					color: danger$3,
+					overflowWrap: "anywhere"
+				}
+			}, alert)) : h$5("span", null), h$5("button", {
 				type: "button",
-				style: s.failedOperation === "install" && !s.retryDownload ? primary$2 : button$2,
+				style: {
+					...s.failedOperation === "install" && !s.retryDownload ? primary$2 : button$2,
+					flexShrink: 0
+				},
 				onClick: () => controller.run(s.failedOperation === "install" && !s.retryDownload ? "install-update" : "download-update")
 			}, s.failedOperation === "install" && !s.retryDownload ? "重试安装" : "重新下载")), settings && !statusError && migration && h$5(react.default.Fragment, null, !showProgress && [
 				"downloading",
@@ -5004,10 +5115,14 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				locked: locked || toggleLocked,
 				button: button$2,
 				primary: primary$2,
+				disabledStyle: disabledStyle$1,
 				note: note$1,
 				row,
 				border: border$3,
 				secondary: secondary$3,
+				success,
+				danger: danger$3,
+				statusDot: statusDot$2,
 				size,
 				progressBar
 			})), settings && content ? h$5("details", {
@@ -5145,22 +5260,43 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 		const surface$1 = "var(--dsw-alias-bg-layer-1, #fff)";
 		const border$2 = "1px solid var(--dsw-alias-border-l2, #ddd)";
 		const secondary$2 = "var(--dsw-alias-label-secondary, #666)";
+		const danger$2 = "var(--dsw-alias-state-error-primary, #a82332)";
+		const mono = "var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace)";
 		const button$1 = {
-			padding: "5px 9px",
+			padding: "6px 10px",
+			fontSize: 12,
 			color: "inherit",
 			background: surface$1,
 			border: border$2,
 			borderRadius: 6,
-			cursor: "pointer"
+			cursor: "pointer",
+			whiteSpace: "nowrap"
 		};
 		const card = {
 			fontSize: 13,
 			lineHeight: 1.5,
 			overflowWrap: "anywhere"
 		};
+		const sectionTitle = {
+			margin: "12px 0 6px",
+			fontSize: 12,
+			fontWeight: 600,
+			color: secondary$2
+		};
+		const statusDot$1 = (color) => h$4("span", {
+			"aria-hidden": true,
+			style: {
+				width: 6,
+				height: 6,
+				borderRadius: "50%",
+				background: color,
+				flexShrink: 0,
+				display: "inline-block"
+			}
+		});
 		function MigrationNotice({ service, settings = false, renderIntro = null, openReceipt = null, reveal = false, subscribeReveal = null }) {
 			const [status, setStatus] = (0, react.useState)(null), [error, setError] = (0, react.useState)(""), [busy, setBusy] = (0, react.useState)(false);
-			const [clear, setClear] = (0, react.useState)(false), [expanded, setExpanded] = (0, react.useState)(false), [revealTick, setRevealTick] = (0, react.useState)(0);
+			const [clear, setClear] = (0, react.useState)(false), [expanded, setExpanded] = (0, react.useState)(false), [revealTick, setRevealTick] = (0, react.useState)(0), [highlighted, setHighlighted] = (0, react.useState)(false);
 			const migrated = react.default.useRef(false);
 			const receipt = react.default.useRef(null);
 			(0, react.useEffect)(() => subscribeReveal?.(() => setRevealTick((n) => n + 1)), [subscribeReveal]);
@@ -5168,7 +5304,10 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				if ((reveal || revealTick > 0) && receipt.current) {
 					receipt.current.open = true;
 					receipt.current.querySelector("summary")?.focus();
-					receipt.current.scrollIntoView({ block: "nearest" });
+					receipt.current.scrollIntoView({ block: "center" });
+					setHighlighted(true);
+					const timer = setTimeout(() => setHighlighted(false), 1800);
+					return () => clearTimeout(timer);
 				}
 			}, [
 				reveal,
@@ -5234,14 +5373,32 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			};
 			const location = (key, label, path, exists = true) => h$4("div", {
 				key,
-				style: { marginTop: 10 }
-			}, h$4("div", { style: { fontWeight: 500 } }, label), h$4("div", { style: {
+				style: {
+					display: "grid",
+					gridTemplateColumns: "minmax(0, 1fr) auto",
+					alignItems: "center",
+					gap: "4px 12px",
+					padding: "7px 0",
+					borderBottom: border$2
+				}
+			}, h$4("div", { style: { minWidth: 0 } }, h$4("div", { style: {
+				fontWeight: 500,
+				fontSize: 13
+			} }, label), h$4("div", { style: {
 				marginTop: 2,
 				color: secondary$2,
-				fontSize: 12
-			} }, path), h$4("div", { style: { marginTop: 6 } }, exists ? h$4("button", {
+				fontSize: 12,
+				fontFamily: mono,
+				overflowWrap: "anywhere"
+			} }, path)), exists ? h$4("button", {
 				type: "button",
-				style: button$1,
+				style: {
+					...button$1,
+					...busy ? {
+						opacity: .5,
+						cursor: "default"
+					} : {}
+				},
 				disabled: busy,
 				"aria-label": `打开${label}`,
 				onClick: () => act({
@@ -5250,14 +5407,79 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				})
 			}, "打开目录") : h$4("span", { style: {
 				color: secondary$2,
-				fontSize: 12
-			} }, "该目录已移除或移动")));
+				fontSize: 12,
+				whiteSpace: "nowrap"
+			} }, "该目录已移除或移动"));
 			const shown = (label, rows, total) => rows.length < total ? `${label}（显示前 ${rows.length} / 共 ${total} 个）` : label;
 			const truncated = status.workspacesMoved.length < status.workspacesMovedTotal || status.workspacesMissing.length < status.workspacesMissingTotal;
-			const details = h$4(react.default.Fragment, null, h$4("p", null, `从 ${status.sourceVersion} 导入于 ${new Date(status.createdAt).toLocaleDateString()}`), location("program", "新程序位置", status.programDir), location("data", "当前数据位置", status.dataDir), location("legacy", "旧版保留目录", status.legacyDir, status.legacyExists), h$4("p", null, "旧程序和旧数据保留为恢复副本，应用会把新增数据保存到当前数据位置。确认新版正常后可自行清理旧目录，系统不会自动删除。"), status.workspacesMoved.length > 0 && h$4(react.default.Fragment, null, h$4("p", null, shown("已复制到当前数据目录 workspaces/ 的工作区", status.workspacesMoved, status.workspacesMovedTotal)), h$4("ul", null, status.workspacesMoved.map((row) => h$4("li", { key: row.id }, `${row.from} → ${row.to}`)))), status.workspacesMissing.length > 0 && h$4(react.default.Fragment, null, h$4("p", null, shown("请核对以下未找到的工作区", status.workspacesMissing, status.workspacesMissingTotal)), h$4("ul", null, status.workspacesMissing.map((row) => h$4("li", { key: row.id }, row.path)))), status.workspacesDetailUnavailable ? h$4("p", null, "未能读取完整工作区迁移明细。文件位置：", status.workspacesDetailFile) : truncated && h$4("p", null, "完整工作区迁移明细：", status.workspacesDetailFile), h$4("p", null, "外部工作区仍使用原路径。清理前请检查外部工作区，以及自己放在旧目录中的个人文件。"), h$4("p", null, "如曾在任务栏固定旧图标，请右键取消固定并重新固定当前图标。"), settings && error && h$4("p", { role: "alert" }, error));
+			const details = h$4(react.default.Fragment, null, h$4("p", { style: {
+				margin: "4px 0 8px",
+				color: secondary$2,
+				fontSize: 12
+			} }, `从 ${status.sourceVersion} 导入于 ${new Date(status.createdAt).toLocaleDateString()}`), warning && h$4("div", {
+				role: "alert",
+				style: {
+					display: "flex",
+					alignItems: "center",
+					gap: 8,
+					margin: "8px 0",
+					padding: "8px 10px",
+					borderRadius: 8,
+					fontSize: 12,
+					color: danger$2,
+					background: "color-mix(in srgb, var(--dsw-alias-state-error-primary, #a82332) 8%, transparent)",
+					border: "1px solid color-mix(in srgb, var(--dsw-alias-state-error-primary, #a82332) 28%, transparent)"
+				}
+			}, statusDot$1(danger$2), h$4("span", null, status.workspacesMissingTotal > 0 ? `有 ${status.workspacesMissingTotal} 个工作区未找到，请先核对并保留旧目录。` : "未能读取完整工作区迁移明细，请先核对并保留旧目录。")), h$4("div", { style: sectionTitle }, "当前位置"), h$4("div", { style: { borderTop: border$2 } }, location("program", "新程序位置", status.programDir), location("data", "当前数据位置", status.dataDir), location("legacy", "旧版保留目录", status.legacyDir, status.legacyExists)), status.workspacesMoved.length > 0 && h$4(react.default.Fragment, null, h$4("p", { style: {
+				margin: "10px 0 4px",
+				fontSize: 12,
+				fontWeight: 500
+			} }, shown("已复制到当前数据目录 workspaces/ 的工作区", status.workspacesMoved, status.workspacesMovedTotal)), h$4("ul", { style: {
+				margin: "0 0 8px",
+				paddingLeft: 18,
+				fontSize: 12,
+				fontFamily: mono
+			} }, status.workspacesMoved.map((row) => h$4("li", { key: row.id }, `${row.from} → ${row.to}`)))), status.workspacesMissing.length > 0 && h$4(react.default.Fragment, null, h$4("p", { style: {
+				margin: "10px 0 4px",
+				fontSize: 12,
+				fontWeight: 500,
+				color: danger$2
+			} }, shown("请核对以下未找到的工作区", status.workspacesMissing, status.workspacesMissingTotal)), h$4("ul", { style: {
+				margin: "0 0 8px",
+				paddingLeft: 18,
+				fontSize: 12,
+				fontFamily: mono
+			} }, status.workspacesMissing.map((row) => h$4("li", { key: row.id }, row.path)))), status.workspacesDetailUnavailable ? h$4("p", { style: {
+				margin: "6px 0",
+				fontSize: 12,
+				color: secondary$2
+			} }, "完整工作区迁移明细文件：", h$4("span", { style: { fontFamily: mono } }, status.workspacesDetailFile)) : truncated && h$4("p", { style: {
+				margin: "6px 0",
+				fontSize: 12,
+				color: secondary$2
+			} }, "完整工作区迁移明细：", h$4("span", { style: { fontFamily: mono } }, status.workspacesDetailFile)), h$4("div", { style: sectionTitle }, "注意事项"), h$4("ul", { style: {
+				margin: "0 0 4px",
+				paddingLeft: 18,
+				fontSize: 12,
+				color: secondary$2,
+				lineHeight: 1.65
+			} }, h$4("li", null, "旧程序和旧数据保留为恢复副本，应用会把新增数据保存到当前数据位置；确认新版正常后可自行清理，系统不会自动删除。"), h$4("li", null, "外部工作区仍使用原路径。清理前请检查外部工作区，以及自己放在旧目录中的个人文件。"), h$4("li", null, "如曾在任务栏固定旧图标，请右键取消固定并重新固定当前图标。")), settings && error && h$4("p", {
+				role: "alert",
+				style: {
+					margin: "8px 0 0",
+					fontSize: 12,
+					color: danger$2
+				}
+			}, error));
 			if (settings) return h$4("details", {
 				"data-about-migration": true,
-				ref: receipt
+				"data-highlighted": highlighted ? "true" : void 0,
+				ref: receipt,
+				style: {
+					transition: "background 0.6s ease",
+					borderRadius: highlighted ? 8 : void 0,
+					background: highlighted ? "color-mix(in srgb, var(--dsw-alias-state-business-primary, #3575ef) 8%, transparent)" : "transparent"
+				}
 			}, h$4("summary", null, h$4("svg", {
 				width: 18,
 				height: 18,
@@ -5267,7 +5489,12 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				strokeWidth: 1.6,
 				strokeLinejoin: "round",
 				"aria-hidden": true
-			}, h$4("path", { d: "M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Zm0 3h20" })), "安装位置与迁移记录", warning && h$4("small", null, "请核对工作区")), h$4("div", { style: card }, details));
+			}, h$4("path", { d: "M2 7V5a1 1 0 0 1 1-1h6l2 3h10a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7Zm0 3h20" })), "安装位置与迁移记录", warning && h$4("small", { style: {
+				color: danger$2,
+				display: "inline-flex",
+				alignItems: "center",
+				gap: 4
+			} }, statusDot$1(danger$2), "请核对工作区")), h$4("div", { style: card }, details));
 			return (0, react_dom.createPortal)(h$4("aside", {
 				"aria-label": "升级结果",
 				style: {
@@ -5286,10 +5513,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					borderRadius: 14,
 					boxShadow: "0 8px 32px #0002"
 				}
-			}, h$4("div", { role: warning ? "alert" : "status" }, h$4("strong", { style: { fontSize: 15 } }, warning ? "升级已完成，请核对工作区" : "升级已完成"), h$4("p", { style: { margin: "6px 0 12px" } }, status.workspacesMissingTotal ? "有 " + status.workspacesMissingTotal + " 个工作区未找到，请先保留旧目录。" : status.workspacesDetailUnavailable ? "暂时无法读取迁移明细，请先保留旧目录。" : status.legacyExists ? "旧版目录已保留。新程序和数据的位置可在「设置 → 关于」中查看。" : "新程序和数据的位置可在「设置 → 关于」中查看。")), h$4("div", { style: {
+			}, h$4("div", { role: warning ? "alert" : "status" }, h$4("strong", { style: {
+				fontSize: 15,
+				display: "flex",
+				alignItems: "center",
+				gap: 6
+			} }, warning && statusDot$1(danger$2), warning ? "升级已完成，请核对工作区" : "升级已完成"), h$4("p", { style: {
+				margin: "6px 0 12px",
+				color: secondary$2
+			} }, status.workspacesMissingTotal ? "有 " + status.workspacesMissingTotal + " 个工作区未找到，请先保留旧目录。" : status.workspacesDetailUnavailable ? "暂时无法读取迁移明细，请先保留旧目录。" : status.legacyExists ? `已从 ${status.sourceVersion} 迁入。旧版目录已保留，位置可在「设置 → 关于」查看。` : `已从 ${status.sourceVersion} 迁入。位置可在「设置 → 关于」查看。`)), h$4("div", { style: {
 				display: "flex",
 				gap: 8,
-				flexWrap: "wrap"
+				flexWrap: "wrap",
+				alignItems: "center"
 			} }, h$4("button", {
 				type: "button",
 				style: button$1,
@@ -5301,16 +5537,28 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				type: "button",
 				style: {
 					...button$1,
-					marginLeft: "auto"
+					marginLeft: "auto",
+					...busy ? {
+						opacity: .5,
+						cursor: "default"
+					} : {}
 				},
 				disabled: busy,
 				onClick: () => act({ action: "dismiss-migration-notice" })
-			}, "知道了")), error && h$4("p", { role: "alert" }, error), expanded && details), document.body);
+			}, "知道了")), error && h$4("p", {
+				role: "alert",
+				style: {
+					margin: "8px 0 0",
+					fontSize: 12,
+					color: danger$2
+				}
+			}, error), expanded && details), document.body);
 		}
 		//#endregion
 		//#region src/data-import.ts
 		const h$3 = react.default.createElement;
 		const accent = "var(--dsw-alias-state-business-primary, #3575ef)";
+		const primaryFg = "var(--dsw-alias-label-primary-foreground, #fff)";
 		const border$1 = "var(--dsw-alias-border-l2, #ddd)";
 		const secondary$1 = "var(--dsw-alias-label-secondary, #777)";
 		const danger$1 = "var(--dsw-alias-state-error-primary, #a82332)";
@@ -5328,7 +5576,20 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			...button,
 			background: accent,
 			borderColor: accent,
-			color: "#fff"
+			color: primaryFg
+		};
+		const linkButton = {
+			padding: "6px 4px",
+			border: 0,
+			background: "transparent",
+			color: accent,
+			cursor: "pointer",
+			fontSize: 13,
+			whiteSpace: "nowrap"
+		};
+		const disabledStyle = {
+			opacity: .5,
+			cursor: "default"
 		};
 		const note = {
 			margin: "8px 0 0",
@@ -5336,6 +5597,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			fontSize: 12,
 			lineHeight: 1.55
 		};
+		const statusDot = (color) => h$3("span", {
+			"aria-hidden": true,
+			style: {
+				width: 6,
+				height: 6,
+				borderRadius: "50%",
+				background: color,
+				flexShrink: 0,
+				display: "inline-block"
+			}
+		});
+		const importProgressAnimation = "@keyframes eduwork-import-progress{from{transform:translateX(-100%)}to{transform:translateX(334%)}}[data-eduwork-import-indeterminate]{animation:eduwork-import-progress 1.4s linear infinite}@media(prefers-reduced-motion:reduce){[data-eduwork-import-indeterminate]{animation:none}}";
 		function DataImportPanel({ service }) {
 			const [job, setJob] = (0, react.useState)(null), [error, setError] = (0, react.useState)(""), [choosing, setChoosing] = (0, react.useState)(false);
 			(0, react.useEffect)(() => {
@@ -5387,9 +5660,9 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					setError(e.message);
 				}
 			};
-			const scanning = job?.state === "scanning", running = job?.state === "running", busy = choosing || scanning || running;
-			const total = scanning ? job?.found : job?.total, done = scanning ? job?.scanned : job?.completed;
-			const progress = total > 0 ? Math.min(100, Math.floor((done || 0) / total * 100)) : void 0;
+			const scanning = job?.state === "scanning", running = job?.state === "running", ready = job?.state === "ready", busy = choosing || scanning || running;
+			const total = scanning ? job?.found : job?.total, done = (scanning ? job?.scanned : job?.completed) || 0;
+			const progress = total > 0 ? Math.min(100, Math.floor(done / total * 100)) : void 0;
 			const confirmDisabled = busy || !job?.total;
 			return h$3("section", {
 				"data-eduwork-data-import": true,
@@ -5406,19 +5679,19 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 			} }, h$3("div", { style: {
 				minWidth: 0,
 				flex: "1 1 260px"
-			} }, h$3("div", { style: { fontSize: 14 } }, "导入历史数据"), h$3("p", { style: {
+			} }, h$3("div", { style: { fontSize: 14 } }, "导入历史数据"), h$3("div", { style: {
 				...note,
 				margin: "4px 0 0"
-			} }, "选择旧客户端的程序根目录（包含程序和 data 文件夹）。合并会话及程序目录内的工作区、附件；重复内容跳过，冲突会话保留为副本。请先退出旧客户端。")), h$3("button", {
+			} }, h$3("div", null, "选择旧客户端的程序根目录（含程序与 data 文件夹）。请先退出旧客户端。"), h$3("div", null, "合并：会话、程序目录内的工作区与附件。"), h$3("div", null, "规则：重复内容跳过；同名冲突的会话保留为副本。"))), !(scanning || running) && h$3("button", {
 				type: "button",
 				disabled: busy,
 				style: {
-					...button,
+					...ready ? linkButton : button,
 					flexShrink: 0,
-					opacity: busy ? .6 : 1
+					...busy ? disabledStyle : {}
 				},
 				onClick: start
-			}, scanning ? "正在检查…" : busy ? "正在处理…" : "选择旧客户端目录并检查")), job?.state === "ready" && h$3("div", { style: {
+			}, ready ? "重新选择" : choosing ? "正在处理…" : "选择旧客户端目录并检查")), ready && h$3("div", { style: {
 				display: "flex",
 				gap: 8,
 				flexWrap: "wrap",
@@ -5428,15 +5701,18 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				disabled: confirmDisabled,
 				style: {
 					...primary$1,
-					opacity: confirmDisabled ? .6 : 1
+					...confirmDisabled ? disabledStyle : {}
 				},
 				onClick: confirm
 			}, `导入 ${job.total} 个可读会话`), h$3("button", {
 				type: "button",
 				disabled: busy,
-				style: button,
+				style: {
+					...button,
+					...busy ? disabledStyle : {}
+				},
 				onClick: cancel
-			}, "取消")), (scanning || running) && h$3("div", { style: { marginTop: 12 } }, h$3("div", {
+			}, "取消")), (scanning || running) && h$3("div", { style: { marginTop: 12 } }, progress === void 0 && h$3("style", null, importProgressAnimation), h$3("div", {
 				role: "progressbar",
 				"aria-label": scanning ? "兼容性检查进度" : "数据导入进度",
 				"aria-valuemin": 0,
@@ -5448,36 +5724,57 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 					borderRadius: 999,
 					background: border$1
 				}
-			}, h$3("div", { style: {
-				width: progress !== void 0 ? `${progress}%` : "30%",
-				height: "100%",
-				borderRadius: 999,
-				background: accent,
-				transition: progress !== void 0 ? "width .2s ease" : void 0
-			} })), progress !== void 0 && h$3("p", { style: {
+			}, h$3("div", {
+				"data-eduwork-import-indeterminate": progress === void 0 ? true : void 0,
+				style: {
+					width: progress !== void 0 ? `${progress}%` : "30%",
+					height: "100%",
+					borderRadius: 999,
+					background: accent,
+					transition: progress !== void 0 ? "width .2s ease" : void 0
+				}
+			})), h$3("p", { style: {
 				...note,
 				marginTop: 6,
 				fontVariantNumeric: "tabular-nums"
-			} }, `${scanning ? "已检查" : "已导入"} ${done} / ${total} · ${progress}%`)), job?.targetFormat > 0 && h$3("p", { style: note }, `来源客户端：${job.sourceVersion || "未标注"}；发现会话格式：${job.formats.map((v) => `v${v}`).join("、") || "未识别"}；本机支持至 v${job.targetFormat}。兼容性以会话格式为准。`), job?.message && h$3("p", {
-				role: job.state === "error" ? "alert" : "status",
+			} }, progress !== void 0 ? `${scanning ? "已检查" : "已导入"} ${done} / ${total} · ${progress}%` : scanning ? "正在扫描目录…" : "正在准备导入…")), job?.targetFormat > 0 && h$3("p", { style: note }, `来源客户端：${job.sourceVersion || "未标注"}；发现会话格式：${job.formats.map((v) => `v${v}`).join("、") || "未识别"}；本机支持至 v${job.targetFormat}。兼容性以会话格式为准。`), job?.message && (job.state === "error" ? h$3("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				gap: 6,
+				marginTop: 8
+			} }, statusDot(danger$1), h$3("p", {
+				role: "alert",
+				style: {
+					margin: 0,
+					fontSize: 13,
+					lineHeight: 1.55,
+					overflowWrap: "anywhere",
+					color: danger$1
+				}
+			}, job.message)) : h$3("p", {
+				role: "status",
 				style: {
 					margin: "8px 0 0",
 					fontSize: 13,
 					lineHeight: 1.55,
-					overflowWrap: "anywhere",
-					...job.state === "error" ? { color: danger$1 } : {}
+					overflowWrap: "anywhere"
 				}
-			}, job.message), error && h$3("p", {
+			}, job.message)), error && h$3("div", { style: {
+				display: "flex",
+				alignItems: "center",
+				gap: 6,
+				marginTop: 8
+			} }, statusDot(danger$1), h$3("p", {
 				role: "alert",
 				style: {
-					margin: "8px 0 0",
+					margin: 0,
 					fontSize: 12,
 					lineHeight: 1.55,
 					color: danger$1,
 					overflowWrap: "anywhere"
 				}
-			}, error), job?.issues?.length > 0 && h$3("details", {
-				open: job.state === "ready",
+			}, error)), job?.issues?.length > 0 && h$3("details", {
+				open: ready,
 				style: { marginTop: 10 }
 			}, h$3("summary", { style: {
 				cursor: "pointer",
