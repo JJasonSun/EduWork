@@ -2,10 +2,10 @@
   "schemaVersion": 1,
   "kind": "eduwork-public-source-snapshot",
   "edition": "generic",
-  "version": "0.4.15",
+  "version": "0.4.16",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-12T18:07:05.208Z",
-  "fileSetSHA256": "b2a9bc8a0da747146ce00719d8bb195d10a9096f41494699f5037e881baf98ed",
+  "createdAt": "2026-12-12T18:10:28.424Z",
+  "fileSetSHA256": "47428f81c9ffa461855a0df01111a6f21b37734c90a469af386ad7ed804fd049",
   "files": [
     {
       "path": ".gitattributes",
@@ -25,7 +25,7 @@
     },
     {
       "path": ".github/workflows/desktop-candidates.yml",
-      "sha256": "d1e8fbba2ab9524fb7a9a1802bb48abf7c5ab61b8a91d3d37d0459fb6cf55750"
+      "sha256": "9d9bfdcb56446fbab27ff037affdf91cee204b7d3b45a1eeb2a634db52bb2fe8"
     },
     {
       "path": ".github/workflows/development-desktop.yml",
@@ -584,6 +584,10 @@
       "sha256": "19c68590f60d5f19ed53956e9877b6eecc0ff50be90c863fa57d316c119372d7"
     },
     {
+      "path": "docs/releases/0.4.16-dev.20261213.1.md",
+      "sha256": "722cc047ccac96059d8db469b3fdd4cd2e2790c32bf99717f27eb5ce9c072e2a"
+    },
+    {
       "path": "docs/releases/0.4.2.md",
       "sha256": "2a57e69a13abf0e6aeeda6ba058935c3c642bb78dd5ea361c5bc8d366e607395"
     },
@@ -889,11 +893,15 @@
     },
     {
       "path": "dsh-desktop/internal/updater/github.go",
-      "sha256": "0beaf860e47c54c73fe6b07f29cd8786c22c49dbc214b9a888745171658bcacd"
+      "sha256": "107e5041a7baaa9716ec41666375a923234471115d892e2119ac33dba1110465"
     },
     {
       "path": "dsh-desktop/internal/updater/install_guard_test.go",
       "sha256": "abf4a22422fc5586e584a97bdf827a2830f5217f80ffecd9e1a23f66011c8730"
+    },
+    {
+      "path": "dsh-desktop/internal/updater/manual_migration_test.go",
+      "sha256": "dbd2da8b69c26619d843aaf2cf5814b886c6aa922402efd4035b7b69cce59678"
     },
     {
       "path": "dsh-desktop/internal/updater/portable_migration_other.go",
@@ -941,7 +949,7 @@
     },
     {
       "path": "dsh-desktop/internal/updater/updater.go",
-      "sha256": "0a143f5e82d761a280c9d6addc5d319d1fe09b5a176ee022c24da07211026217"
+      "sha256": "b2f9bc301311adc5574ce99e928034c62956819fda1159fb762a6102aac9a173"
     },
     {
       "path": "dsh-desktop/internal/winacl/object_windows.go",
@@ -1045,7 +1053,7 @@
     },
     {
       "path": "dsh-electron/scripts/assemble-windows.mjs",
-      "sha256": "5da18de40b04f87b84587d197b2a54d5910999d8a003391b13e456878cbd8214"
+      "sha256": "0b61398349552247975b8bdcb235e41e74bbe7b41a51f0c80aecb7d40ccaeeee"
     },
     {
       "path": "dsh-electron/scripts/assemble-windows.ps1",
@@ -2373,11 +2381,11 @@
     },
     {
       "path": "dsh-plugins/calendar-subscriptions/package-lock.json",
-      "sha256": "ebf0b655d3f78c296ab2e53b271018125e99e95dbca3b50af8a3b1ebf25fda00"
+      "sha256": "c2843ee38afa93199101032d9673a1aab744ada6b88756edbccff1ccdfb95316"
     },
     {
       "path": "dsh-plugins/calendar-subscriptions/package.json",
-      "sha256": "37cd0145feea07c2b658d0c8e50f05ac0fb9a247c356523648e5bb33d82e0e70"
+      "sha256": "265cdc901a6664fc440f8655f62afe4fa8639afe3f532032802a8dadc90cbaec"
     },
     {
       "path": "dsh-plugins/calendar-subscriptions/README_EN.md",
@@ -2513,11 +2521,11 @@
     },
     {
       "path": "dsh-plugins/calendar/package-lock.json",
-      "sha256": "0976a8f8c82dbeda6d98e28c1ecbab485a99906172c501e3099c2656d9888769"
+      "sha256": "ea0c9068c5953a371051ee60a9384d76a287a320a2d2498058e80117b675e91f"
     },
     {
       "path": "dsh-plugins/calendar/package.json",
-      "sha256": "d6af9a8ec8aaf0cdd4596706e3301169ac65cec3aa00e343facad0c615fead30"
+      "sha256": "b9301870a8bd9e816a39e2f377bde1d729473a0b5a73d780ac40d3bc33602084"
     },
     {
       "path": "dsh-plugins/calendar/README_EN.md",
@@ -3865,11 +3873,11 @@
     },
     {
       "path": "packages/dsh-academic-calendar/package-lock.json",
-      "sha256": "3c53ec67fbadadd591cdce7e7bf2c13133d7b788bb8c4b28fed139b422dcbbaf"
+      "sha256": "9e48edd975dee629a943b9c254f8bfe0917d6e9b4578a502bced7b670e4992bd"
     },
     {
       "path": "packages/dsh-academic-calendar/package.json",
-      "sha256": "a5988567d194713a3444111c42d0e1b244b56371cbdb253e6780a3e4c4e6b2bb"
+      "sha256": "062b607b235876d33881ef0ca818d8b655d18c1947e457ff29b3e471fda9224b"
     },
     {
       "path": "packages/dsh-academic-calendar/README_EN.md",
@@ -3917,11 +3925,11 @@
     },
     {
       "path": "packages/dsh-annotation/package-lock.json",
-      "sha256": "a13ad8203b24577da53b4b8a601f5ec6c148b5af3e8102e93e6296ed2c6e13ee"
+      "sha256": "b7673441d3bbf4255a97cf1bd04ec527f54ddeee2b458a17e2aab6af010e0cab"
     },
     {
       "path": "packages/dsh-annotation/package.json",
-      "sha256": "6fccb7a22caa2cb2f66209964d4119d53dbdf3037701b626d6aec9910a7ad85d"
+      "sha256": "8d2023740852d4ff940bb0920db0f2e930e6ca1a8f336b44e46f6392f7bf998a"
     },
     {
       "path": "packages/dsh-annotation/README_EN.md",
@@ -6677,11 +6685,11 @@
     },
     {
       "path": "packages/dsh-memory/package-lock.json",
-      "sha256": "1cbd1fcc8d8a414e362fc99601e49c84058d0ab348f4bc80dd4efb824ccbfaf1"
+      "sha256": "11ac1d900a5f8489221d55d89a3d1ca2f39a2c36770e9b71ceaf0ac451f85a06"
     },
     {
       "path": "packages/dsh-memory/package.json",
-      "sha256": "b9dd49d7475a7298edd7e5eea0d7a4dca02e9dc13ef5676d8c59cec300704da8"
+      "sha256": "3c6f5c5d2e2e96d7f18bc44deca5eeddeb19262e1f83c71790c51bb709e5eb21"
     },
     {
       "path": "packages/dsh-memory/README_EN.md",
@@ -7581,11 +7589,11 @@
     },
     {
       "path": "packages/dsh-remote-access/package-lock.json",
-      "sha256": "065d8ea68365d4ab9ff7666fc8cf54c69bd0e9c5c5860202e1973911bd0a6b97"
+      "sha256": "7e73b7005729f6bfd2cd8bf0f79e9ddfc2356ce0a12148f57744f4d6d2759248"
     },
     {
       "path": "packages/dsh-remote-access/package.json",
-      "sha256": "0c48165916abf5d707e70b77936ea69f06fd11a6566b6e3d1499228a677e05d7"
+      "sha256": "966d84139719628c1fb52f2b88edb206d2834cc078aedaf2087c0c8fbe803397"
     },
     {
       "path": "packages/dsh-remote-access/README_EN.md",
@@ -24737,7 +24745,7 @@
     },
     {
       "path": "scripts/ci-eduwork-windows-release.mjs",
-      "sha256": "49189d4c210f3762c20cd36b1e44c8f3399b3fdcda13e665c4ad30d1a7ddca54"
+      "sha256": "7809690073db8c89ea1abe6b1852ab65014643183958fce0f8f1b95f4a40171a"
     },
     {
       "path": "scripts/ci-eduwork-windows-release.ps1",
@@ -24813,7 +24821,7 @@
     },
     {
       "path": "scripts/github-update-manifest.mjs",
-      "sha256": "6c02dfa52937269091518e4ed061de587012616a310f40a92aa62e82ef337312"
+      "sha256": "4f27b48c5cb81627b1c240c3a71ff21b3b23e6998a2367b92a2bfc0ae24c8868"
     },
     {
       "path": "scripts/inject-side-chat-plugin.mjs",
@@ -24945,7 +24953,7 @@
     },
     {
       "path": "scripts/lib/windows-stages.mjs",
-      "sha256": "050fc810d5b03b69f8d7d26c56a4e40bc8893c7ffee057c7af2b8ba7f6b3b644"
+      "sha256": "a5499b1e2797a971ed95623e921c09a61eb0651d6b2b4ed5a462f595973eb510"
     },
     {
       "path": "scripts/lib/zip-entry.mjs",
@@ -25033,7 +25041,7 @@
     },
     {
       "path": "scripts/pack-windows-installer.mjs",
-      "sha256": "20b748765f418c77b2a1fdfbb53d70b294f5f520a8f008fe83acf3fba8647cbb"
+      "sha256": "64be77a2bc1c5f54a6d67afc7c3f3f847524ebc3d1642c6fda7745acd9880cde"
     },
     {
       "path": "scripts/pack-windows-release.mjs",
@@ -25417,7 +25425,7 @@
     },
     {
       "path": "scripts/test/windows-installer.test.mjs",
-      "sha256": "da0b32af2bedd54a313c335ed98144beb764b9fb8e469262788c558d156d9682"
+      "sha256": "43a2e15f230ec1eb9130fdc97fd011386401840028d9db0fccdd161a6e0a0a87"
     },
     {
       "path": "scripts/test/windows-update-delta.test.mjs",
@@ -25565,7 +25573,7 @@
     },
     {
       "path": "tests/eduwork-windows-release.test.mjs",
-      "sha256": "e353fbcf66f5040fea971b023fdde607d6421c9711a3028529a9dc37bafe625d"
+      "sha256": "a0eeb1d06d019ceedf683da4814a1034dea73eaa32a696e57c76f44e6c371dfb"
     },
     {
       "path": "tests/fixtures/audit-stack-probe.mjs",
@@ -26109,11 +26117,11 @@
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/academic-calendar.json",
-      "sha256": "903666c2ad3af74340d6db3c6cee43428b6b9f9afb718bee35246b58cff3493b"
+      "sha256": "ba62f39a57fd597a16b6d23247ca82fd45b79a65df4c04470753e1628a6887c0"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/annotation.json",
-      "sha256": "886fe267f21ce157e2cf00154ba16c8dbc025a612d31b860e51fcb37615b1a55"
+      "sha256": "9bc40d0f440c6f1cd33f39142e8243e226ecf3bfe4bd3dad207b98efe06a3ee0"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/artifact-services.json",
@@ -26125,11 +26133,11 @@
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/calendar-subscriptions.json",
-      "sha256": "31c57bfe51d50008447e4f25f0d1a3df7c2bd465417e5a4212d1ccf86de3b99f"
+      "sha256": "42da6b74dcd51501bc1c8db3bfabcf29562cc23e4203cda02e69c3f0a4878348"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/calendar.json",
-      "sha256": "d197388c1b9630dda6addc925ef952f0dd621d2ed0caae2e445614fb6258206a"
+      "sha256": "35e5ad5788ae01ba3ea0c0a310c577133c49028c600a5a6f9b534709a0605623"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/decision.json",
@@ -26169,7 +26177,7 @@
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/memory.json",
-      "sha256": "6ba68f48fb2e55254a2d9d8d8fb97af4f8f2b1fc650d7a2e497d7428fb8846fb"
+      "sha256": "bd69ccbc32d7283ecdb515e677796982ad2b4ad5f8a0e8b513f7dfe514db92ec"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/message-edit.json",
@@ -26189,7 +26197,7 @@
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/remote-access.json",
-      "sha256": "708497c347da8096994bb00fc0dc845f8d9eb315f30b32ccfaa296590d2dec21"
+      "sha256": "d207a5cdd287f608f3c1298fd339b6951289ac6c845c71dcbc4fa2255ccc365f"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/side-chat.json",
@@ -26197,11 +26205,11 @@
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/source-probe/package-lock.json",
-      "sha256": "549bd8d0fd6cbbdabfbece962f103d3f194338289eea6f542adb106538adc281"
+      "sha256": "7b46cf0ca2af1fbea0183e9c245bf56682d9a320283f2c93da491974bbe62eb0"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/source-probe/package.json",
-      "sha256": "1ace9274fd68c211b03e90b9cbb137b9874953b4028393a7d1fa343e4f342c6d"
+      "sha256": "25b2678e96a1f548848def9b8fa191c78aff75e059d19a48befc1c055930df32"
     },
     {
       "path": "third_party/dsh/candidate-v0.2.2-rc.3/verymath.json",

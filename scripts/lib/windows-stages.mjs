@@ -94,6 +94,7 @@ export function windowsStages({ coreRoot, receiptBase, recipe = 'pinned-source' 
         development: workspace.parameters.development,
         forUpdate: workspace.parameters.forUpdate,
         edition: workspace.parameters.edition,
+        ...(workspace.parameters.portableMigration === true ? { portableMigration: true } : {}),
       }),
       run: async (workspace) => {
         const { version, edition } = workspace.parameters
@@ -111,6 +112,8 @@ export function windowsStages({ coreRoot, receiptBase, recipe = 'pinned-source' 
           node: inputs.node,
           output: candidate,
           version,
+          // Opt in to the capability only. The feed must authorize a specific installer.
+          ...(workspace.parameters.portableMigration === true ? { portableMigration: true } : {}),
         })
         if (workspace.parameters.forUpdate) await buildTransitionLaunchers(candidate, coreRoot)
         const asset = `${edition}-${version}-windows-x64-electron.zip`
@@ -151,7 +154,7 @@ export function windowsStages({ coreRoot, receiptBase, recipe = 'pinned-source' 
       description: 'Release ZIP, delta updates, receipt and update manifest',
       requires: ['accept', 'installer'],
       outputs: ['publish'],
-      inputs: async (workspace) => ({ deltaBases: await Promise.all(workspace.parameters.deltaBases.map(sha256File)), windowsInstaller: workspace.parameters.windowsInstaller, openPortableMigration: workspace.parameters.openPortableMigration }),
+      inputs: async (workspace) => ({ deltaBases: await Promise.all(workspace.parameters.deltaBases.map(sha256File)), windowsInstaller: workspace.parameters.windowsInstaller, openPortableMigration: workspace.parameters.openPortableMigration, sameVersionMigration: workspace.parameters.sameVersionMigration === true }),
       run: async (workspace) => {
         await publishWindows({ workspace, coreRoot, receiptBase })
       },
@@ -444,7 +447,7 @@ async function publishWindows({ workspace, coreRoot, receiptBase }) {
     asset: checks.asset,
     deltas,
     ...(!development ? { portableExtractor: checks.portableExtractorAssets } : {}),
-    ...(installerReceipt ? { windowsInstaller: { ...installerReceipt, portableMigration: workspace.parameters.openPortableMigration === true } } : {}),
+    ...(installerReceipt ? { windowsInstaller: { ...installerReceipt, portableMigration: workspace.parameters.openPortableMigration === true, ...(workspace.parameters.sameVersionMigration === true ? { sameVersionMigration: true } : {}) } } : {}),
     passed: true,
   }
   delete receipt.checks.asset
