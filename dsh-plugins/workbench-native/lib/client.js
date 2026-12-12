@@ -5477,7 +5477,7 @@ Set the \`cycles\` parameter to \`"ref"\` to resolve cyclical schemas with defs.
 				ref: receipt,
 				style: {
 					transition: "background 0.6s ease",
-					borderRadius: highlighted ? 8 : void 0,
+					borderRadius: 8,
 					background: highlighted ? "color-mix(in srgb, var(--dsw-alias-state-business-primary, #3575ef) 8%, transparent)" : "transparent"
 				}
 			}, h$4("summary", null, h$4("svg", {

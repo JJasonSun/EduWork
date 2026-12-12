@@ -114,7 +114,7 @@ export function MigrationNotice({ service, settings = false, renderIntro = null,
     ref: receipt,
     style: {
       transition: 'background 0.6s ease',
-      borderRadius: highlighted ? 8 : undefined,
+      borderRadius: 8,
       background: highlighted ? 'color-mix(in srgb, var(--dsw-alias-state-business-primary, #3575ef) 8%, transparent)' : 'transparent',
     },
   },

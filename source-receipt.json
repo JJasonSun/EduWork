@@ -4,8 +4,8 @@
   "edition": "generic",
   "version": "0.4.15",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-12T17:29:05.601Z",
-  "fileSetSHA256": "9ba919258fb0092dbff7a5bf6d2e186bcd2bffa08f727636333cabfe5eb3677b",
+  "createdAt": "2026-12-12T18:07:05.208Z",
+  "fileSetSHA256": "b2a9bc8a0da747146ce00719d8bb195d10a9096f41494699f5037e881baf98ed",
   "files": [
     {
       "path": ".gitattributes",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "dsh-plugins/workbench-native/lib/client.js",
-      "sha256": "c074ae2a35f0cbe0e2429f08ef6ab8047cd9ea8c37aa70e231241085639c807d"
+      "sha256": "b376982ab64963ad03a35b6ab87f6d03029a17fb0507adf1e5f62500028fdb78"
     },
     {
       "path": "dsh-plugins/workbench-native/lib/data-import.js",
@@ -3681,7 +3681,7 @@
     },
     {
       "path": "dsh-plugins/workbench-native/src/migration-notice.ts",
-      "sha256": "2ca4048e7cbf2df70cbbb5dfe81e74f5263b0e03c66530ac8744f3ca144bf266"
+      "sha256": "18eedb2c9b189384eb2a8508a0f780db3d02bb7f347f65316f9585322932f7b0"
     },
     {
       "path": "dsh-plugins/workbench-native/src/notifications.ts",
