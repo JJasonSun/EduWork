@@ -58,10 +58,20 @@ async function fixture(options = {}) {
       programDir: 'new-program', dataDir: 'new-data', workspacesMissing: [], workspacesMoved: [],
       workspacesMissingTotal: options.missing || 0, showOnStartup: options.migrated || false }
     const update = { enabled: true, state: 'up_to_date', canToggle: true, policy: 'stable', ...options.update }
+    let portableMigration = options.portableMigration ? { ...options.portableMigration } : undefined
+    let openedAboutCount = 0
+    const settingsStore = { create: () => ({ actions: { openSection: section => {
+      if (section === 'about') {
+        openedAboutCount++
+        document.querySelector('[data-about-migration]')?.closest('div')?.setAttribute('data-eduwork-about', 'true')
+        window.about()
+      }
+    } } }) }
+    slots.entries = name => name === 'sidebar.settings' && options.withSettingsNav ? [{ store: settingsStore }] : []
     const remote = {
       $mount: async () => () => {},
       productComponents: { list: async () => options.failed ? { ok: false } : ok({
-        release: { productName: 'EduWork', productVersion: version, platform: 'win32-x64', dataLayout: 'installed', distributionMode: 'desktop-release' },
+        release: { productName: 'EduWork', productVersion: version, platform: 'win32-x64', dataLayout: options.dataLayout || 'installed', distributionMode: 'desktop-release' },
         components: [{ id: 'electron', category: 'runtime', status: 'ready', version: '44', source: 'release-bundled', metadata: [], dependencies: [], consumers: [] }],
       }) },
       workbench: {
@@ -74,10 +84,19 @@ async function fixture(options = {}) {
           window.calls.push(action)
           if (action === 'use-development-updates') update.policy = 'development'
           if (action === 'disable-software-updates') update.enabled = false
-          return ok({ shell: 'electron', version, update: { ...update }, contentUpdate: { enabled: true, state: 'current', configuration: true, skills: true, configurationRevision: 12 } })
+          if (action === 'download-portable-migration' && portableMigration) {
+            portableMigration = { ...portableMigration, state: 'downloading', busy: true, downloadedBytes: 44564480, totalBytes: 178257920, cancellable: true }
+          }
+          if (action === 'cancel-portable-migration' && portableMigration) {
+            portableMigration = { ...portableMigration, state: 'available', busy: false, cancellable: false }
+          }
+          return ok({ shell: 'electron', version, update: { ...update }, portableMigration: portableMigration ? { ...portableMigration } : undefined,
+            contentUpdate: { enabled: true, state: 'current', configuration: true, skills: true, configurationRevision: 12 } })
         },
       },
     }
+    window.setPortableMigration = next => { portableMigration = next ? { ...next } : undefined }
+    window.openedAboutCount = () => openedAboutCount
     let dictionary
     const ctx = { slots, remote, effect: fn => fn(), inject: (names, cb) => { if (names.length === 1 && names[0].startsWith('remote.')) cb(ctx) },
       locale: { register: (_, dict) => { dictionary = dict['zh-CN'] || dict.zh }, bind: () => key => dictionary[key] },
@@ -155,6 +174,52 @@ try {
   await edition.keyboard.press('ArrowRight')
   await edition.getByText('按自己的节奏更新').waitFor()
   await edition.close()
+
+  // Portable same-version migration states in About + narrow viewport check.
+  const portable = await fixture({
+    dataLayout: 'portable',
+    portableMigration: { mode: 'same-version', version: '0.4.16', state: 'available' },
+  })
+  await portable.locator('#login').evaluate(el => el.remove())
+  await portable.evaluate(() => window.about())
+  await portable.getByText(/Windows 便携版/).waitFor()
+  await portable.getByText('标准安装版').waitFor()
+  if (out) await portable.screenshot({ path: join(out, 'about-portable-available.png') })
+  await portable.getByRole('button', { name: '切换到标准安装（需重启一次）' }).click()
+  await portable.getByText(/42\.5 MB \/ 170\.0 MB · 25%/).waitFor()
+  if (out) await portable.screenshot({ path: join(out, 'about-portable-downloading.png') })
+  await portable.getByRole('button', { name: '取消下载' }).click()
+  await portable.getByRole('button', { name: '切换到标准安装（需重启一次）' }).waitFor()
+  await portable.evaluate(() => window.setPortableMigration({ mode: 'same-version', version: '0.4.16', state: 'ready', busy: false }))
+  await portable.getByRole('button', { name: '立即重启更新' }).waitFor()
+  if (out) await portable.screenshot({ path: join(out, 'about-portable-ready.png') })
+  await portable.evaluate(() => window.setPortableMigration({ mode: 'same-version', version: '0.4.16', state: 'error', busy: false, failedOperation: 'download', error: '下载连接中断，请重试。' }))
+  await portable.getByText('下载连接中断，请重试。').waitFor()
+  if (out) await portable.screenshot({ path: join(out, 'about-portable-error.png') })
+  await portable.setViewportSize({ width: 400, height: 720 })
+  assert.equal(await portable.evaluate(() => document.documentElement.scrollWidth), 400)
+  await portable.close()
+
+  // Clicking "查看详情" opens About and expands the receipt even when About is already mounted.
+  const revealPage = await fixture({ migrated: true, withSettingsNav: true })
+  await revealPage.locator('#login').evaluate(el => el.remove())
+  await revealPage.getByText('升级已完成').waitFor()
+  await revealPage.evaluate(() => window.about())
+  await revealPage.locator('[data-about-migration]').waitFor()
+  assert.equal(await revealPage.locator('[data-about-migration]').evaluate(el => el.open), false)
+  // Hide About temporarily (without unmounting it) so the startup toast reappears, then verify openReceipt still expands the mounted details.
+  await revealPage.evaluate(() => {
+    document.querySelector('[data-eduwork-about]').removeAttribute('data-eduwork-about')
+    const ping = document.createElement('span')
+    document.body.appendChild(ping)
+    ping.remove()
+  })
+  await revealPage.getByRole('button', { name: '查看详情' }).click()
+  assert.equal(await revealPage.evaluate(() => window.openedAboutCount()), 1)
+  await revealPage.waitForFunction(() => document.querySelector('[data-about-migration]')?.open === true)
+  if (out) await revealPage.screenshot({ path: join(out, 'about-migration-revealed.png') })
+  await revealPage.close()
+
   assert.deepEqual(errors, [])
   console.log('PASS: About, shared updates, release tour, login deferral, migration and inventory failure')
 } finally {

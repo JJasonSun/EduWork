@@ -590,3 +590,64 @@ test('About exposes content that requires action and keeps native auto-download 
   find(panel(), node => node.props?.['aria-label'] === '自动下载，退出时安装').props.onChange({ target: { checked: true } })
   assert.deepEqual(actions, ['download-content-update', 'enable-automatic-download'])
 })
+
+test('same-version migration aligns with About rows, progress details, primary install button and error tone', () => {
+  const { UpdatePanel } = loadUpdates(render, undefined, (_, snapshot) => snapshot())
+  const actions = []
+  const status = {
+    shell: 'electron',
+    update: { enabled: true, canToggle: true, state: 'up_to_date' },
+    portableMigration: { mode: 'same-version', version: '0.4.16', state: 'available' },
+  }
+  const controller = { getSnapshot: () => ({ status }), run: action => actions.push(action) }
+  const panel = () => UpdatePanel({ controller, settings: true })
+
+  const available = panel()
+  assert.ok(find(available, node => node.props?.['data-portable-migration']))
+  assert.ok(find(available, node => node.children?.includes('标准安装版')))
+  assert.ok(find(available, node => node.children?.includes('自动保留当前数据与设置，后续支持增量更新。')))
+
+  status.portableMigration = { mode: 'same-version', version: '0.4.16', state: 'downloading', busy: true, downloadedBytes: 1048576, totalBytes: 4194304, cancellable: true }
+  const downloading = panel()
+  assert.ok(find(downloading, node => node.children?.includes('1.0 MB / 4.0 MB · 25%')))
+  assert.ok(find(downloading, node => node.children?.includes('下载期间可以继续对话，关闭此面板不影响下载。')))
+  assert.ok(find(downloading, node => node.type === 'style' && node.children?.some(text => String(text).includes('eduwork-update-progress'))))
+  updateButton(downloading, '取消下载').props.onClick()
+
+  status.portableMigration = { mode: 'same-version', version: '0.4.16', state: 'verifying', busy: true, cancellable: true }
+  const verifying = panel()
+  assert.equal(find(verifying, node => node.props?.['aria-label'] === '安装包校验进度').props['aria-valuenow'], undefined)
+  assert.ok(find(verifying, node => node.children?.includes('正在校验安装包…')))
+
+  status.portableMigration = { mode: 'same-version', version: '0.4.16', state: 'ready', busy: false }
+  const ready = panel()
+  const installBtn = updateButton(ready, '立即重启更新')
+  assert.equal(installBtn.props.style.color, '#fff')
+  assert.equal(installBtn.props.disabled, false)
+
+  status.portableMigration = { mode: 'same-version', version: '0.4.16', state: 'error', busy: false, failedOperation: 'download', error: '校验失败' }
+  const errored = panel()
+  const alertNode = find(errored, node => node.props?.role === 'alert' && node.children?.includes('校验失败'))
+  assert.match(alertNode.props.style.color, /state-error-primary/)
+  updateButton(errored, '重新下载').props.onClick()
+
+  assert.deepEqual(actions, ['cancel-portable-migration', 'download-portable-migration'])
+})
+
+test('DataImportPanel renders safely before initial status arrives and styles ready/running/error states', () => {
+  const dataImportSource = loadSource('data-import.ts')
+  const loadDataImport = new Function('React', 'useEffect', 'useState', `${dataImportSource}\nreturn DataImportPanel`)
+  const renderWithJob = job => {
+    let slot = 0
+    const states = [job, '', false]
+    const DataImportPanel = loadDataImport(render, () => {}, initial => [states[slot++] ?? initial, () => {}])
+    return DataImportPanel({ service: {} })
+  }
+  assert.ok(find(renderWithJob(null), node => node.children?.includes('导入历史数据')))
+  const ready = renderWithJob({ id: '1', state: 'ready', total: 5 })
+  assert.equal(updateButton(ready, '导入 5 个可读会话').props.style.color, '#fff')
+  const running = renderWithJob({ id: '1', state: 'running', total: 10, completed: 4 })
+  assert.equal(find(running, node => node.props?.role === 'progressbar').props['aria-valuenow'], 40)
+  const errored = renderWithJob({ id: '1', state: 'error', message: '目录不可读' })
+  assert.match(find(errored, node => node.props?.role === 'alert' && node.children?.includes('目录不可读')).props.style.color, /state-error-primary/)
+})

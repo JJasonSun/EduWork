@@ -4,22 +4,24 @@ import { createPortal } from 'react-dom'
 const h = React.createElement
 const surface = 'var(--dsw-alias-bg-layer-1, #fff)'
 const border = '1px solid var(--dsw-alias-border-l2, #ddd)'
+const secondary = 'var(--dsw-alias-label-secondary, #666)'
 const button = { padding: '5px 9px', color: 'inherit', background: surface, border, borderRadius: 6, cursor: 'pointer' }
 const card = { fontSize: 13, lineHeight: 1.5, overflowWrap: 'anywhere' as const }
 
 // Keep the receipt in About. Only the launch which completed migration may show a summary.
-export function MigrationNotice({ service, settings = false, renderIntro = null, openReceipt = null, reveal = false }) {
+export function MigrationNotice({ service, settings = false, renderIntro = null, openReceipt = null, reveal = false, subscribeReveal = null }) {
   const [status, setStatus] = useState(null), [error, setError] = useState(''), [busy, setBusy] = useState(false)
-  const [clear, setClear] = useState(false), [expanded, setExpanded] = useState(false)
+  const [clear, setClear] = useState(false), [expanded, setExpanded] = useState(false), [revealTick, setRevealTick] = useState(0)
   const migrated = React.useRef(false)
   const receipt = React.useRef<HTMLDetailsElement>(null)
+  useEffect(() => subscribeReveal?.(() => setRevealTick(n => n + 1)), [subscribeReveal])
   useEffect(() => {
-    if (reveal && receipt.current) {
+    if ((reveal || revealTick > 0) && receipt.current) {
       receipt.current.open = true
       receipt.current.querySelector('summary')?.focus()
       receipt.current.scrollIntoView({ block: 'nearest' })
     }
-  }, [reveal, status?.available])
+  }, [reveal, revealTick, status?.available])
   useEffect(() => {
     let mounted = true
     void service({ action: 'migration-notice-status' }).then(value => {
@@ -54,10 +56,13 @@ export function MigrationNotice({ service, settings = false, renderIntro = null,
     } catch (error) { setError(error.message) }
     finally { setBusy(false) }
   }
-  const location = (key, label, path, exists = true) => h('div', { key, style: { marginTop: 8 } },
-    h('div', null, label), h('div', null, path),
-    exists ? h('button', { type: 'button', style: button, disabled: busy, 'aria-label': `打开${label}`,
-      onClick: () => act({ action: 'open-migration-directory', target: key }) }, '打开目录') : h('span', null, '该目录已移除或移动'))
+  const location = (key, label, path, exists = true) => h('div', { key, style: { marginTop: 10 } },
+    h('div', { style: { fontWeight: 500 } }, label),
+    h('div', { style: { marginTop: 2, color: secondary, fontSize: 12 } }, path),
+    h('div', { style: { marginTop: 6 } },
+      exists ? h('button', { type: 'button', style: button, disabled: busy, 'aria-label': `打开${label}`,
+        onClick: () => act({ action: 'open-migration-directory', target: key }) }, '打开目录')
+        : h('span', { style: { color: secondary, fontSize: 12 } }, '该目录已移除或移动')))
   const shown = (label, rows, total) => rows.length < total ? `${label}（显示前 ${rows.length} / 共 ${total} 个）` : label
   const truncated = status.workspacesMoved.length < status.workspacesMovedTotal || status.workspacesMissing.length < status.workspacesMissingTotal
   const details = h(React.Fragment, null,
