@@ -22,15 +22,16 @@ test('candidate release passes both installer switches only to the Windows entry
   const targets = desktopBuildTargets('both', 'node')
   assert.deepEqual(targets.map(target => target.platform), ['windows', 'macos', 'macos-x64'])
   for (const target of targets) {
-    for (const open of ['true', 'false']) {
+    for (const [open, same] of [['true','false'], ['false','false'], ['false','true']]) {
       const script = argsScript.replaceAll('${{ matrix.script }}', target.script).replace(/\r/g, '')
       const result = spawnSync(bash, ['-c', `node() { printf '%s\\n' "$@"; }
-${script}`], { encoding: 'utf8', env: { ...process.env, WINDOWS_INSTALLER: 'true', OPEN_PORTABLE_MIGRATION: open } })
+${script}`], { encoding: 'utf8', env: { ...process.env, WINDOWS_INSTALLER: 'true', OPEN_PORTABLE_MIGRATION: open, SAME_VERSION_MIGRATION: same } })
       assert.equal(result.status, 0, result.error?.message ?? result.stderr)
       const args = result.stdout.trim().split(/\r?\n/)
       assert.equal(args[0], `core/scripts/ci-eduwork-${target.script}-release.mjs`)
       assert.equal(args.includes('--windows-installer'), target.script === 'windows')
       assert.equal(args.includes('--open-portable-migration'), target.script === 'windows' && open === 'true')
+      assert.equal(args.includes('--same-version-migration'), target.script === 'windows' && same === 'true')
     }
   }
 })
@@ -184,14 +185,17 @@ test('installed update metadata uses the same GitHub repository as the installer
   assert.equal(config.nsis.differentialPackage, true)
 })
 
-test('installed HTTPS acceptance source matches app-update.yml and installer publish metadata', () => {
+test('installed HTTPS source uses single ranges in app-update.yml and installer metadata', () => {
   assert.equal(installedUpdateFeed(undefined), null)
   const updates = { provider: 'generic', url: 'https://localhost:18443' }
   const feed = installedUpdateFeed(updates)
-  assert.deepEqual(feed, { provider: 'generic', url: 'https://localhost:18443' })
-  assert.equal(installedUpdateYAML(feed, desktop.distribution), 'provider: generic\nurl: "https://localhost:18443"\nupdaterCacheDirName: "eduwork-installer-eduwork-updater"\n')
+  assert.deepEqual(feed, { provider: 'generic', url: 'https://localhost:18443', useMultipleRangeRequest: false })
+  assert.equal(installedUpdateYAML(feed, desktop.distribution), 'provider: generic\nurl: "https://localhost:18443"\nuseMultipleRangeRequest: false\nupdaterCacheDirName: "eduwork-installer-eduwork-updater"\n')
   const { config } = installerProject({ desktop: { ...desktop, updates }, release, electronVersion: '44.0.0' })
   assert.deepEqual(config.publish, { ...feed, channel: 'dev' })
+  const stable = installerProject({ desktop: { ...desktop, updates }, release: { ...release, version: '0.4.16' }, electronVersion: '44.0.0' })
+  assert.deepEqual(stable.config.publish, { ...feed, channel: 'latest' })
+  assert.equal(installedUpdateYAML(stable.config.publish, desktop.distribution), installedUpdateYAML(feed, desktop.distribution))
   assert.equal(config.nsis.differentialPackage, true)
   for (const url of ['http://localhost:18443', 'https://user:secret@example.test']) {
     assert.throws(() => installedUpdateFeed({ provider: 'generic', url }), /HTTPS/)

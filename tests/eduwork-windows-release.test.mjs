@@ -39,6 +39,9 @@ test('Windows desktop stage fingerprint is independent of installer publication 
  assert.deepEqual(inputs({ parameters: { ...parameters, windowsInstaller: true } }), baseline)
  assert.deepEqual(inputs({ parameters: { ...parameters, windowsInstaller: true, openPortableMigration: true } }), baseline)
  assert.deepEqual(inputs({ parameters: { ...parameters, edition: 'EduWork-ECNU', windowsInstaller: true } }), { ...baseline, edition: 'EduWork-ECNU' })
+ const institution = { ...parameters, edition: 'ExampleCampus' }
+ assert.deepEqual(inputs({ parameters: { ...institution, portableMigration: false } }), institution)
+ assert.deepEqual(inputs({ parameters: { ...institution, portableMigration: true } }), { ...institution, portableMigration: true })
 })
 
 test('only public portable assemblies carry the migration capability by default', () => {
@@ -380,6 +383,13 @@ test('publication requires a byte-exact installer authorization for the receiptâ
   await writeFile(manifestPath,JSON.stringify({...manifest,portableMigration:authorized}))
   await assert.rejects(()=>validatedReleaseFiles(root,ctx),/manifest/i)
   if(!withInstaller) continue
+  row.windowsInstaller.sameVersionMigration=true
+  const optional=githubUpdateManifest(row,ctx.repository)
+  assert.equal(optional.portableMigration,undefined)
+  assert.deepEqual(optional.portableMigrationSameVersion,authorized)
+  assert.throws(()=>githubUpdateManifest({...row,windowsInstaller:{...row.windowsInstaller,portableMigration:true}},ctx.repository),/authorization/)
+  assert.throws(()=>githubUpdateManifest({...row,windowsInstaller:{...row.windowsInstaller,sameVersionMigration:'true'}},ctx.repository),/authorization/)
+  delete row.windowsInstaller.sameVersionMigration
   row.windowsInstaller.portableMigration=true
   await writeFile(receiptPath,JSON.stringify(row))
   assert.deepEqual(githubUpdateManifest(row,ctx.repository).portableMigration,authorized)
