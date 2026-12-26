@@ -67,3 +67,5 @@ export function productInventory(environment = process.env) {
   )
   return { release, components }
 }
+
+export const ASAR_DELTA_PROBE_REV = 'c2-20261226'

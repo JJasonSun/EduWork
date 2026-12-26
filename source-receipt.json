@@ -4,8 +4,8 @@
   "edition": "generic",
   "version": "0.5.0",
   "sourceState": "local-development-snapshot",
-  "createdAt": "2026-12-26T08:04:22.472Z",
-  "fileSetSHA256": "699d9beea077b7c88230313c67f1bec6d64156b6d027130b9d2ed73f4821d877",
+  "createdAt": "2026-12-26T08:04:30.265Z",
+  "fileSetSHA256": "a0b204c666600a87a89195f2043b854665a458dc2fe95f8652dc2bd48e53c2f4",
   "files": [
     {
       "path": ".gitattributes",
@@ -3221,7 +3221,7 @@
     },
     {
       "path": "dsh-plugins/component-inventory-native/lib/product-inventory.js",
-      "sha256": "331e77574dc4e0972dfa4f32abbc1177c38376d6b36d2753e79798cf6bdb2926"
+      "sha256": "48ffc7fa68b4da03b2b3b77d2fc990e798b4216ee557965ab216e623f2282b32"
     },
     {
       "path": "dsh-plugins/component-inventory-native/lib/typert-schemas.js",
