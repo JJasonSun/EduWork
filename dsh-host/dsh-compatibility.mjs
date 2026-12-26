@@ -55,8 +55,34 @@ export function isDsh030Runtime(identity) {
 
 // Desktop 0.3 isolates plugin dependencies from DSH's own React and media packages.
 // The media service receives the directory that owns node_modules.
+export const RUNTIME_LAYOUT_LOOSE = 'loose'
+export const RUNTIME_LAYOUT_ASAR_DSH = 'asar-dsh'
+
+export function productRuntimeLayout(identity) {
+  const layout = identity?.runtimeLayout
+  if (layout === undefined || layout === RUNTIME_LAYOUT_LOOSE) return RUNTIME_LAYOUT_LOOSE
+  if (layout === RUNTIME_LAYOUT_ASAR_DSH) return RUNTIME_LAYOUT_ASAR_DSH
+  throw new Error(`Unsupported product runtime layout: ${String(layout)}`)
+}
+
+export function productRuntimeRelativePath(identity) {
+  return productRuntimeLayout(identity) === RUNTIME_LAYOUT_ASAR_DSH ? 'app.asar/dsh' : 'd'
+}
+
+export function productUnpackedRelativePath(identity) {
+  return productRuntimeLayout(identity) === RUNTIME_LAYOUT_ASAR_DSH ? 'app.asar.unpacked/dsh' : 'd'
+}
+
+const INNERMOST_ASAR_ROOT = /([\\/])app\.asar(\.unpacked)?(?=[\\/](?:dsh(?:[\\/]|$)|node_modules[\\/]))(?!.*[\\/]app\.asar(?:\.unpacked)?(?=[\\/](?:dsh(?:[\\/]|$)|node_modules[\\/])))/u
+
+export function asarUnpackedPath(filePath) {
+  if (typeof filePath !== 'string' || !filePath) return filePath
+  return filePath.replace(INNERMOST_ASAR_ROOT, (match, sep, unpacked) => (unpacked ? match : `${sep}app.asar.unpacked`))
+}
+
 export function mediaEnvironmentRelativePath(identity) {
-  return isDsh030Runtime(identity) ? 'd/node_modules/@eduwork' : 'd'
+  const runtimeRel = productRuntimeRelativePath(identity)
+  return isDsh030Runtime(identity) ? `${runtimeRel}/node_modules/@eduwork` : runtimeRel
 }
 
 // The ordinary assembler verifies the complete npm inventory before installing

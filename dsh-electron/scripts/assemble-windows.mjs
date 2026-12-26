@@ -1,5 +1,6 @@
-import { isDsh030Development, isDsh030Runtime } from '../../dsh-host/dsh-compatibility.mjs'
+import { isDsh030Development, isDsh030Public, isDsh030Runtime, RUNTIME_LAYOUT_ASAR_DSH, RUNTIME_LAYOUT_LOOSE } from '../../dsh-host/dsh-compatibility.mjs'
 import { assertPreparedNode } from '../../scripts/lib/node-runtime-contract.mjs'
+import { packWindowsProductAsar } from '../../scripts/lib/windows-asar-runtime.mjs'
 // Assembles the independent Windows Electron candidate from the frozen desktop
 // product, the shell build and the verified Electron runtime. Node.js port of
 // assemble-windows.ps1.
@@ -145,6 +146,7 @@ export async function assembleWindows({
   updateDefaultPolicy = '',
   dataLayout = 'portable',
   portableMigration,
+  windowsAsar,
 } = {}) {
   if (!updateDefaultPolicy) updateDefaultPolicy = desktopVersion(version).channel
   if (!['stable', 'development'].includes(updateDefaultPolicy)) throw new Error('Update policy must be stable or development')
@@ -182,6 +184,10 @@ export async function assembleWindows({
     throw new Error(`Electron built-in Node.js (${electronNodeVersion}) differs from pinned ${nodeVersion}`)
   }
 
+  const useAsar = windowsAsar === undefined ? (dataLayout === 'installed' && isDsh030Public(identity)) : Boolean(windowsAsar)
+  if (useAsar && (dataLayout !== 'installed' || !isDsh030Public(identity))) {
+    throw new Error('Windows ASAR packaging is restricted to public DSH 0.3 installed-layout builds')
+  }
   await copyTree(electronRuntime, output, payloadFilters)
   const electronLocales = await pruneElectronLocales(output, 'win32')
   const app = join(output, 'resources/app')
@@ -195,6 +201,7 @@ export async function assembleWindows({
   await copyTree(product, join(output, 'resources/product'), { skipLinks: true })
   const runtimeFiles = await pruneRuntimeFiles(join(output, 'resources/product'), 'win32-x64')
   if (expectedPlugins) await finalizeWindowsPlugins(join(output, 'resources/product'), identity, expectedPlugins)
+  const asarSummary = useAsar ? await packWindowsProductAsar({ product: join(output, 'resources/product'), requireOfficeKit: true }) : null
   await ensureDir(join(output, 'resources/runtime/bin'))
   await copyFileTo(join(scriptRoot, 'node-bin/node.cmd'), join(output, 'resources/runtime/bin/node.cmd'))
   await copyFileTo(join(shellBuild, 'source-receipt.json'), join(app, 'source-receipt.json'))
@@ -282,6 +289,8 @@ export async function assembleWindows({
     nodeVersion: electronNodeVersion,
     nodeRuntime: 'electron',
     nodeSHA256: await sha256File(executable),
+    runtimeLayout: asarSummary ? RUNTIME_LAYOUT_ASAR_DSH : RUNTIME_LAYOUT_LOOSE,
+    ...(asarSummary ? { asar: asarSummary } : {}),
     published: false,
     automaticUpdates: config.updateChannel !== 'disabled-candidate',
     pluginPolicy: 'frozen-candidate',
@@ -329,10 +338,12 @@ if (isMainModule(import.meta.url)) {
       'data-layout': { type: 'string' },
       'portable-migration': { type: 'boolean' },
       'no-portable-migration': { type: 'boolean' },
+      'windows-asar': { type: 'boolean' },
+      'no-windows-asar': { type: 'boolean' },
     },
   })
   if (!values.product || !values['shell-build'] || !values['electron-runtime'] || !values.output || !values.version) {
-    throw new Error('Use --product <dir> --shell-build <dir> --electron-runtime <dir> --output <dir> --version <x.y.z> [--node <node.exe>] [--update-manifest-url <url>] [--update-default-policy stable|development] [--data-layout portable|installed] [--portable-migration | --no-portable-migration]')
+    throw new Error('Use --product <dir> --shell-build <dir> --electron-runtime <dir> --output <dir> --version <x.y.z> [--node <node.exe>] [--update-manifest-url <url>] [--update-default-policy stable|development] [--data-layout portable|installed] [--portable-migration | --no-portable-migration] [--windows-asar | --no-windows-asar]')
   }
   await assembleWindows({
     product: values.product,
@@ -347,5 +358,6 @@ if (isMainModule(import.meta.url)) {
     updateDefaultPolicy: values['update-default-policy'] ?? '',
     dataLayout: values['data-layout'] ?? 'portable',
     portableMigration: values['no-portable-migration'] ? false : values['portable-migration'],
+    windowsAsar: values['no-windows-asar'] ? false : values['windows-asar'],
   })
 }

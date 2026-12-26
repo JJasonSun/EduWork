@@ -18,6 +18,7 @@ export async function installedCandidateReceipt(candidate, source) {
   verifySource(source)
   const config = await readJSON(join(candidate, 'resources/app/eduwork.desktop.json'))
   const release = await readJSON(join(candidate, 'release.json'))
+  const assembly = await readJSON(join(candidate, 'resources/product/assembly.json'))
   assert.equal(config.dataLayout, 'installed')
   assert.equal(config.shell, 'electron')
   assert.equal(config.productVersion, source.version)
@@ -29,6 +30,8 @@ export async function installedCandidateReceipt(candidate, source) {
   assert.equal(release.distribution, source.distribution)
   assert.equal(release.automaticUpdates, automaticUpdates)
   assert.equal(release.published, false)
+  const runtimeLayout = assembly.runtimeLayout ?? 'loose'
+  assert.equal(release.runtimeLayout ?? 'loose', runtimeLayout)
   return {
     schemaVersion: 1,
     kind: 'eduwork-windows-installed-candidate',
@@ -39,6 +42,8 @@ export async function installedCandidateReceipt(candidate, source) {
     distribution: source.distribution,
     dshVersion: source.dshVersion,
     dataLayout: 'installed',
+    runtimeLayout,
+    ...(release.asar ? { asar: release.asar } : {}),
     automaticUpdates,
     publication: 'artifact-only',
     checks: { portableBuildAndLaunch: 'passed', installedAssembly: 'passed', installedLaunch: 'not-run', migration: 'not-run' },
@@ -46,7 +51,7 @@ export async function installedCandidateReceipt(candidate, source) {
 }
 
 if (isMainModule(import.meta.url)) {
-  const { values } = parseArgs({ options: { workspace: { type: 'string' }, output: { type: 'string' }, 'installed-update-url': { type: 'string' }, 'installed-feed-layout': { type: 'string' } } })
+  const { values } = parseArgs({ options: { workspace: { type: 'string' }, output: { type: 'string' }, 'installed-update-url': { type: 'string' }, 'installed-feed-layout': { type: 'string' }, 'no-windows-asar': { type: 'boolean' } } })
   if (!values.workspace || !values.output) throw new Error('Use --workspace <qualified-development-build> --output <new-directory>')
   const workspace = fullPath(values.workspace), output = fullPath(values.output)
   const source = await readJSON(join(workspace, 'publish/release-receipt.json'))
@@ -60,6 +65,7 @@ if (isMainModule(import.meta.url)) {
     electronRuntime: join(workspace, 'electron/runtime'), node: inputs.node,
     output: candidate, version: source.version, dataLayout: 'installed',
     installedUpdateURL: values['installed-update-url'] ?? '', installedFeedLayout: values['installed-feed-layout'],
+    ...(values['no-windows-asar'] ? { windowsAsar: false } : {}),
   })
   await writeJSON(join(output, 'installed-candidate-receipt.json'), await installedCandidateReceipt(candidate, source))
 }
