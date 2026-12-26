@@ -147,6 +147,7 @@ export async function assembleWindows({
   dataLayout = 'portable',
   portableMigration,
   windowsAsar,
+  experimentalOverlay,
 } = {}) {
   if (!updateDefaultPolicy) updateDefaultPolicy = desktopVersion(version).channel
   if (!['stable', 'development'].includes(updateDefaultPolicy)) throw new Error('Update policy must be stable or development')
@@ -201,6 +202,13 @@ export async function assembleWindows({
   await copyTree(product, join(output, 'resources/product'), { skipLinks: true })
   const runtimeFiles = await pruneRuntimeFiles(join(output, 'resources/product'), 'win32-x64')
   if (expectedPlugins) await finalizeWindowsPlugins(join(output, 'resources/product'), identity, expectedPlugins)
+  let overlayReceipt = null
+  if (experimentalOverlay) {
+    if (dataLayout !== 'installed' || !isDsh030Public(identity)) {
+      throw new Error('Experimental overlay is restricted to public DSH 0.3 installed-layout candidates')
+    }
+    overlayReceipt = await experimentalOverlay(join(output, 'resources/product'))
+  }
   const asarSummary = useAsar ? await packWindowsProductAsar({ product: join(output, 'resources/product'), requireOfficeKit: true }) : null
   await ensureDir(join(output, 'resources/runtime/bin'))
   await copyFileTo(join(scriptRoot, 'node-bin/node.cmd'), join(output, 'resources/runtime/bin/node.cmd'))
@@ -291,6 +299,7 @@ export async function assembleWindows({
     nodeSHA256: await sha256File(executable),
     runtimeLayout: asarSummary ? RUNTIME_LAYOUT_ASAR_DSH : RUNTIME_LAYOUT_LOOSE,
     ...(asarSummary ? { asar: asarSummary } : {}),
+    ...(overlayReceipt ? { experimentalOverlay: overlayReceipt } : {}),
     published: false,
     automaticUpdates: config.updateChannel !== 'disabled-candidate',
     pluginPolicy: 'frozen-candidate',

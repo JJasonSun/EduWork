@@ -34,10 +34,15 @@ on:
         required: false
         default: ''
         type: string
+      experimental_disable_asar:
+        description: 'Fork-only experiment switch: build a loose C0 control installer with --no-windows-asar'
+        required: false
+        default: false
+        type: boolean
 permissions:
   contents: read
 concurrency:
-  group: desktop-apps-${{ github.sha }}-${{ inputs.platform || 'both' }}-${{ inputs.macos_dmg || false }}-${{ inputs.windows_installed_candidate || false }}-${{ inputs.windows_installer_candidate || false }}
+  group: desktop-apps-${{ github.sha }}-${{ inputs.platform || 'both' }}-${{ inputs.version || 'auto' }}-${{ inputs.macos_dmg || false }}-${{ inputs.windows_installed_candidate || false }}-${{ inputs.windows_installer_candidate || false }}-${{ inputs.experimental_disable_asar || false }}
   cancel-in-progress: false
 jobs:
   version:
@@ -198,15 +203,30 @@ jobs:
         if: matrix.script == 'windows' && (inputs.windows_installed_candidate || inputs.windows_installer_candidate)
         shell: bash
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix core/scripts/electron-builder
+      - name: Build fork-only VeryMath ASAR overlay in isolated directory
+        if: matrix.script == 'windows' && (inputs.windows_installed_candidate || inputs.windows_installer_candidate)
+        shell: bash
+        run: |
+          rm -rf "$RUNNER_TEMP/ew-verymath-build"
+          cp -r core/packages/dsh-verymath "$RUNNER_TEMP/ew-verymath-build"
+          cd "$RUNNER_TEMP/ew-verymath-build"
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm run typecheck
+          npm run build
       - name: Assemble Windows installed-layout candidate
         if: matrix.script == 'windows' && (inputs.windows_installed_candidate || inputs.windows_installer_candidate)
         shell: bash
         env:
           INSTALLED_UPDATE_URL: ${{ inputs.installed_update_url }}
+          EXPERIMENTAL_DISABLE_ASAR: ${{ inputs.experimental_disable_asar }}
         run: |
+          EXTRA_ARGS=(--experimental-package-overlay --verymath-build-dir "$RUNNER_TEMP/ew-verymath-build")
+          if [[ "$EXPERIMENTAL_DISABLE_ASAR" == "true" ]]; then
+            EXTRA_ARGS+=(--no-windows-asar)
+          fi
           node core/scripts/assemble-windows-installed-candidate.mjs \
             --workspace "$RUNNER_TEMP/ew-development" --output "$RUNNER_TEMP/ew-installed" \
-            --installed-update-url "$INSTALLED_UPDATE_URL"
+            --installed-update-url "$INSTALLED_UPDATE_URL" "${EXTRA_ARGS[@]}"
           cd "$RUNNER_TEMP"
           # Windows tar.exe cannot write ZIP (-a only selects compression and
           # silently produced a ustar tar named .zip); the built-in .NET writer

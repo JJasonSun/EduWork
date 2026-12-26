@@ -1574,6 +1574,9 @@ export async function packWindowsInstaller({
     dataDir: `%LOCALAPPDATA%\\EduWork\\${desktop.distribution}`,
     artifact: { file: expected, bytes: bytes.length, sha256 },
     updateArtifacts,
+    runtimeLayout,
+    ...(receipt.asar ? { asar: receipt.asar } : {}),
+    ...(receipt.experimentalOverlay ? { experimentalOverlay: receipt.experimentalOverlay } : {}),
     publication: 'artifact-only',
     checks: { installedAssembly: 'passed', installerBuilt: 'passed', install: 'not-run', import: 'not-run', uninstall: 'not-run', reinstall: 'not-run' },
   }
